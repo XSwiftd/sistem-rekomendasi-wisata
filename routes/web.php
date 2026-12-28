@@ -21,8 +21,8 @@ Route::get('/wisata/{id}', [WisataController::class, 'show'])->name('wisata.show
 
 Route::get('/bookmark', [BookmarkController::class, 'index'])->name('bookmark.index');
 Route::post('/bookmark/{wisataId}', [BookmarkController::class, 'toggle'])->name('bookmark.toggle');
-// 4. Fitur Submit Rating & Ulasan (Menggunakan RatingController dari branch temanmu)
-Route::post('/wisata/{id}/rating', [RatingController::class, 'store'])->name('wisata.rating.store');
+// // 4. Fitur Submit Rating & Ulasan (Menggunakan WisataController yang support session active_user_id)
+Route::post('/wisata/{id}/rating', [WisataController::class, 'storeRating'])->name('wisata.rating.store');
 
 // 5. Route Simulasi Switch User Aktif (Navbar Debugger)
 Route::get('/switch-user/{id}', function ($id) {

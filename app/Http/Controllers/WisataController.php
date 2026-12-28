@@ -96,24 +96,41 @@ class WisataController extends Controller
             'rating' => 'required|numeric|min:1|max:5',
             'ulasan' => 'nullable|string|max:1000',
         ]);
-
+    
         $activeUserId = session('active_user_id', 1);
-
-        Interaksi::updateOrCreate(
-            [
-                'user_id'   => $activeUserId,
-                'wisata_id' => $id,
-            ],
-            [
+    
+        // Cek apakah user sudah pernah beri rating untuk wisata ini
+        $interaksi = Interaksi::where('user_id', $activeUserId)
+            ->where('wisata_id', $id)
+            ->first();
+    
+        if ($interaksi) {
+            // Jika sudah ada, update rating & ulasan yang lama
+            $interaksi->update([
                 'rating'            => $request->rating,
                 'ulasan'            => $request->ulasan,
                 'tanggal_interaksi' => now(),
-            ]
-        );
-
+            ]);
+        } else {
+            // Jika belum ada, buat interaksi_id baru (Max ID + 1)
+            $maxId = Interaksi::max('interaksi_id') ?? 0;
+    
+            Interaksi::create([
+                'interaksi_id'      => $maxId + 1,
+                'user_id'           => $activeUserId,
+                'wisata_id'         => $id,
+                'rating'            => $request->rating,
+                'ulasan'            => $request->ulasan,
+                'tanggal_interaksi' => now(),
+            ]);
+        }
+    
+        // Hapus Cache User Aktif
+        \Illuminate\Support\Facades\Cache::forget("recommendations_user_ids_{$activeUserId}_limit_6");
+    
         // Trigger Retrain Model Python FastAPI
         $this->recommenderService->triggerReloadModel();
-
+    
         return redirect()->back()->with('success', 'Penilaian Anda berhasil disimpan & mesin rekomendasi telah diperbarui!');
     }
 
