@@ -14,11 +14,11 @@ class User extends Authenticatable
     public $incrementing = false; // Karena ID berasal dari CSV
 
     protected $fillable = [
-        'user_id',
         'nama_pengguna',
         'usia',
         'jenis_kelamin',
         'domisili',
+        'pekerjaan', // <-- tambahkan 
         'minat_kategori',
         'preferensi_anggaran',
         'preferensi_kesulitan',

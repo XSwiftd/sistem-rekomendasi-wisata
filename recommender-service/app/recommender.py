@@ -9,12 +9,22 @@ import logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+
+# Daftar kata hubung/stop words umum Bahasa Indonesia
+INDONESIAN_STOP_WORDS = [
+    'dan', 'di', 'ke', 'dari', 'yang', 'ini', 'itu', 'pada', 'dengan', 'untuk', 
+    'adalah', 'sebagai', 'atau', 'juga', 'akan', 'dapat', 'oleh', 'karena', 
+    'secara', 'bisa', 'ada', 'tersebut', 'banyak', 'sangat', 'merupakan', 
+    'salah', 'satu', 'dalam', 'mempunyai', 'memiliki', 'wisata', 'tempat', 'lokasi'
+]
+
 class ContentBasedRecommender:
     def __init__(self):
         self.df_wisata = pd.DataFrame()
         self.tfidf_matrix = None
         self.cosine_sim = None
-        self.vectorizer = TfidfVectorizer(stop_words=None)
+        # list stopwords ke TfidfVectorizer
+        self.vectorizer = TfidfVectorizer(stop_words=INDONESIAN_STOP_WORDS)
 
     def load_data_and_train(self):
         """Membaca data dari MySQL & menghitung matriks TF-IDF & Cosine Similarity."""
@@ -48,13 +58,16 @@ class ContentBasedRecommender:
 
         # Matriks TF-IDF
         logger.info("Membangun matriks TF-IDF...")
+        #fit untuk mempelajari kosakata dan transform untuk mengubah data menjadi matriks TF-IDF
         self.tfidf_matrix = self.vectorizer.fit_transform(self.df_wisata['content_features'])
 
         # Matriks Cosine Similarity
         logger.info("Menghitung Matriks Cosine Similarity...")
+        #membandingkan setiap wisata dengan semua wisata lainnya untuk menemukan kesamaan
         self.cosine_sim = cosine_similarity(self.tfidf_matrix, self.tfidf_matrix)
         logger.info(f"Recommender Engine Siap! Total data: {len(self.df_wisata)} wisata.")
 
+    #mendefinisikan fungsi dengan parameter wisata_id dan top_n (jumlah rekomendasi yang diinginkan)
     def recommend_by_item(self, wisata_id: int, top_n: int = 6):
         """Rekomendasi Wisata Serupa (Item-to-Item Similarity)."""
         if self.df_wisata.empty or self.cosine_sim is None:
@@ -63,13 +76,17 @@ class ContentBasedRecommender:
         if wisata_id not in self.df_wisata['wisata_id'].values:
             return []
 
+        #mencari nomor urut indeks dari wisata_id yang diberikan dalam DataFrame df_wisata
         idx = self.df_wisata[self.df_wisata['wisata_id'] == wisata_id].index[0]
         sim_scores = list(enumerate(self.cosine_sim[idx]))
+        #mengurutkan daftar sim_scores berdasarkan skor kesamaan (nilai kedua dalam tuple) secara menurun
         sim_scores = sorted(sim_scores, key=lambda x: x[1], reverse=True)
+        #membuang item yang sama dengan wisata_id yang diberikan dan mengambil top_n item teratas
         sim_scores = [item for item in sim_scores if item[0] != idx][:top_n]
 
-        recommendations = []
-        for i, score in sim_scores:
+        #menyusun daftar rekomendasi berdasarkan indeks dan skor kesamaan
+        recommendations = [] #menyiapkan daftar kosong untuk menyimpan rekomendasi
+        for i, score in sim_scores: 
             row = self.df_wisata.iloc[i]
             recommendations.append({
                 "wisata_id": int(row['wisata_id']),
@@ -78,7 +95,8 @@ class ContentBasedRecommender:
             })
 
         return recommendations
-
+    
+    #rekomendasi untuk user berdasarkan profil mereka
     def recommend_for_user(self, user_id: int, top_n: int = 6):
         """Rekomendasi Personal User Profile (User Profile Vector vs TF-IDF Matrix)."""
         if self.df_wisata.empty or self.tfidf_matrix is None:
