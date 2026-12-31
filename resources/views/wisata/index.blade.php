@@ -5,7 +5,7 @@
 @push('styles')
 <style>
     /* ==========================================================================
-       1. HERO SECTION & FLOATING SEARCH DOCK FIX
+       1. HERO SECTION & SEARCH DOCK
        ========================================================================== */
     .hero-editorial {
         position: relative;
@@ -15,7 +15,7 @@
         display: flex;
         align-items: flex-end;
         background: var(--navy);
-        margin-bottom: 32px; /* Diberikan margin positif agar TIDAK menumpuk search dock */
+        margin-bottom: 32px;
     }
 
     .hero-editorial::before {
@@ -27,8 +27,8 @@
         transition: transform 8s ease;
     }
 
-    .hero-editorial:hover::before { 
-        transform: scale(1.03); 
+    .hero-editorial:hover::before {
+        transform: scale(1.03);
     }
 
     .hero-editorial::after {
@@ -79,7 +79,7 @@
     }
 
     .hero-subtitle {
-        color: rgba(255,255,255,0.7);
+        color: rgba(255,255,255,0.75);
         font-size: 0.98rem;
         line-height: 1.6;
         max-width: 520px;
@@ -175,7 +175,7 @@
     }
 
     /* ==========================================================================
-       3. BENTO GRID & CARD LAYOUT FIX
+       3. BENTO GRID & CARD LAYOUT
        ========================================================================== */
     .bento-grid {
         display: grid;
@@ -183,18 +183,16 @@
         gap: 24px;
     }
 
-    /* Target item pertama agar tampil sebagai Bento Highlight Card */
     .bento-grid .wisata-card:first-child {
         grid-column: span 2;
     }
-    .bento-grid .wisata-card:first-child .card-visual { 
-        height: 320px; 
+    .bento-grid .wisata-card:first-child .card-visual {
+        height: 320px;
     }
-    .bento-grid .wisata-card:first-child .card-body-content h3 { 
-        font-size: 1.5rem; 
+    .bento-grid .wisata-card:first-child .card-body-content h3 {
+        font-size: 1.5rem;
     }
 
-    /* Base Card Structure */
     .wisata-card {
         position: relative;
         height: 100%;
@@ -213,7 +211,6 @@
         box-shadow: var(--shadow-lg);
     }
 
-    /* Card Image Container & Absolute Badges */
     .card-visual {
         position: relative;
         width: 100%;
@@ -282,7 +279,6 @@
         text-overflow: ellipsis;
     }
 
-    /* Card Content & Flex Fill */
     .card-body-content {
         padding: 20px;
         display: flex;
@@ -316,7 +312,7 @@
         align-items: center;
         padding-top: 14px;
         border-top: 1px solid var(--border);
-        margin-top: auto; /* Memaksa footer menempel rapat di paling bawah card */
+        margin-top: auto;
     }
 
     .price-label {
@@ -334,7 +330,7 @@
     }
 
     /* ==========================================================================
-       4. EMPTY STATE & RESPONSIVE BREAKPOINTS
+       4. EMPTY STATE
        ========================================================================== */
     .empty-state {
         background: var(--white);
@@ -357,7 +353,7 @@
     }
 
     /* ==========================================================================
-       5. ADAPTIVE HYBRID COMPARISON PANEL
+       5. REKOMENDASI PERSONAL (SIMPLIFIED UI)
        ========================================================================== */
     .ai-compare-wrap {
         position: relative;
@@ -366,14 +362,14 @@
         border-radius: var(--radius-xl);
         padding: 28px;
         box-shadow: var(--shadow-sm);
-        margin-bottom: 40px;
+        margin-bottom: 36px;
     }
 
     .mode-banner {
         position: relative;
         overflow: hidden;
         border-radius: var(--radius-lg);
-        padding: 24px;
+        padding: 24px 28px;
         background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 62%, #23456D 100%);
         color: var(--white);
     }
@@ -401,8 +397,7 @@
         border-radius: var(--radius-full);
         font-size: 0.72rem;
         font-weight: 700;
-        letter-spacing: 0.4px;
-        text-transform: uppercase;
+        letter-spacing: 0.3px;
         white-space: nowrap;
     }
 
@@ -424,56 +419,24 @@
         border: 1px solid rgba(52,211,153,0.35);
     }
 
-    .weights-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 12px;
-    }
-
-    .weight-item {
-        background: rgba(255,255,255,0.07);
-        border: 1px solid rgba(255,255,255,0.09);
-        border-radius: var(--radius-sm);
-        padding: 11px 13px;
-    }
-
-    .weight-label {
-        font-size: 0.66rem;
-        font-weight: 600;
-        letter-spacing: 0.3px;
-        color: rgba(255,255,255,0.65);
-    }
-
-    .weight-value {
-        font-size: 0.8rem;
-        font-weight: 700;
-        color: var(--sand);
-    }
-
-    .weight-track {
-        height: 5px;
-        border-radius: 999px;
-        background: rgba(255,255,255,0.12);
-        overflow: hidden;
-    }
-
-    .weight-fill {
-        height: 100%;
-        border-radius: 999px;
-        background: linear-gradient(90deg, var(--sand), var(--terracotta-lt));
-        transition: width 0.5s var(--ease-out);
+    .rating-summary-box {
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: var(--radius-md, 14px);
+        padding: 12px 18px;
+        min-width: 190px;
     }
 
     .fallback-note {
         display: flex;
         align-items: flex-start;
-        gap: 4px;
+        gap: 6px;
         padding: 11px 14px;
         border-radius: var(--radius-sm);
         background: rgba(251,191,36,0.14);
         border: 1px solid rgba(251,191,36,0.32);
         color: #FDE68A;
-        font-size: 0.8rem;
+        font-size: 0.82rem;
         line-height: 1.5;
     }
 
@@ -483,7 +446,7 @@
         gap: 6px;
         overflow-x: auto;
         padding-bottom: 10px;
-        margin-bottom: 20px;
+        margin-bottom: 14px;
         border-bottom: 1px solid var(--border);
         scrollbar-width: none;
     }
@@ -499,7 +462,7 @@
         border-radius: var(--radius-full);
         background: transparent;
         color: var(--slate-light);
-        font-size: 0.82rem;
+        font-size: 0.84rem;
         font-weight: 600;
         white-space: nowrap;
         transition: all var(--duration-fast) var(--ease-smooth);
@@ -526,7 +489,7 @@
         border-radius: var(--radius-full);
         background: var(--ivory-warm);
         color: var(--slate-light);
-        font-size: 0.66rem;
+        font-size: 0.68rem;
         font-weight: 700;
     }
 
@@ -535,103 +498,26 @@
         color: var(--white);
     }
 
-    .rec-card .card-body-content { padding: 18px; }
+    .tab-desc {
+        color: var(--muted);
+        font-size: 0.86rem;
+        margin-bottom: 18px;
+        line-height: 1.5;
+    }
 
-    .rec-score-badge {
-        position: absolute;
-        top: 12px;
-        right: 12px;
-        z-index: 3;
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        padding: 5px 11px;
-        border-radius: var(--radius-full);
-        background: rgba(255,255,255,0.95);
-        backdrop-filter: blur(8px);
-        color: var(--navy);
-        font-size: 0.72rem;
-        font-weight: 700;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    .rec-card .card-body-content {
+        padding: 18px;
     }
 
     .rec-reason {
-        padding: 9px 11px;
-        margin-bottom: 12px;
+        padding: 9px 12px;
+        margin-bottom: 14px;
         border-radius: 10px;
         border-left: 3px solid var(--terracotta);
         background: var(--ivory);
         color: var(--slate-light);
-        font-size: 0.77rem;
-        line-height: 1.55;
-    }
-
-    .rec-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        padding: 3px 9px;
-        border-radius: var(--radius-full);
-        border: 1px solid var(--border);
-        background: var(--ivory-warm);
-        color: var(--slate-light);
-        font-size: 0.66rem;
-        font-weight: 600;
-        line-height: 1.4;
-    }
-
-    .rec-chip.dominant {
-        background: rgba(196,101,58,0.1);
-        border-color: rgba(196,101,58,0.22);
-        color: var(--terracotta-dk);
-    }
-
-    .rec-chip.rec-prediction {
-        background: #FEF3C7;
-        border-color: #FDE68A;
-        color: #854D0E;
-    }
-
-    .score-breakdown {
-        margin-bottom: 12px;
-        padding: 10px 11px;
-        border: 1px dashed rgba(11,29,58,0.13);
-        border-radius: 10px;
-        background: var(--white);
-    }
-
-    .score-breakdown-title {
-        margin-bottom: 8px;
-        color: var(--muted);
-        font-size: 0.6rem;
-        font-weight: 700;
-        letter-spacing: 0.8px;
-        text-transform: uppercase;
-    }
-
-    .breakdown-row {
-        display: grid;
-        grid-template-columns: 78px minmax(0, 1fr) 34px;
-        align-items: center;
-        gap: 7px;
-        margin-bottom: 5px;
-        color: var(--slate-light);
-        font-size: 0.66rem;
-    }
-
-    .breakdown-row:last-child { margin-bottom: 0; }
-
-    .breakdown-track {
-        height: 5px;
-        border-radius: 999px;
-        background: var(--ivory-warm);
-        overflow: hidden;
-    }
-
-    .breakdown-fill {
-        height: 100%;
-        border-radius: 999px;
-        background: var(--terracotta);
+        font-size: 0.8rem;
+        line-height: 1.5;
     }
 
     .method-empty {
@@ -659,8 +545,9 @@
         margin-bottom: 44px;
         padding: 28px;
         border: 1px solid var(--border);
+        border-left: 4px solid var(--sand);
         border-radius: var(--radius-xl);
-        background: var(--white);
+        background: #FCFBF8;
         box-shadow: var(--shadow-sm);
     }
 
@@ -671,55 +558,58 @@
     }
 
     .demo-filter-form .form-select {
-        background-color: var(--ivory);
+        background-color: var(--white);
     }
 
     #katalog {
         scroll-margin-top: 100px;
     }
 
+    /* ==========================================================================
+       6. RESPONSIVE BREAKPOINTS
+       ========================================================================== */
     @media (max-width: 991.98px) {
-        .weights-grid { 
-            grid-template-columns: repeat(2, minmax(0, 1fr)); 
+        .bento-grid {
+            grid-template-columns: repeat(2, 1fr);
         }
-        .bento-grid { 
-            grid-template-columns: repeat(2, 1fr); 
+        .bento-grid .wisata-card:first-child {
+            grid-column: span 2;
         }
-        .bento-grid .wisata-card:first-child { 
-            grid-column: span 2; 
-        }
-        .hero-content { 
-            padding: 36px 32px 48px; 
+        .hero-content {
+            padding: 36px 32px 48px;
         }
     }
 
     @media (max-width: 767.98px) {
-        .bento-grid { 
-            grid-template-columns: 1fr; 
+        .bento-grid {
+            grid-template-columns: 1fr;
         }
-        .bento-grid .wisata-card:first-child { 
-            grid-column: span 1; 
+        .bento-grid .wisata-card:first-child {
+            grid-column: span 1;
         }
-        .bento-grid .wisata-card:first-child .card-visual { 
-            height: 220px; 
+        .bento-grid .wisata-card:first-child .card-visual {
+            height: 220px;
         }
-        .hero-editorial { 
-            min-height: 320px; 
+        .hero-editorial {
+            min-height: 320px;
         }
-        .hero-content { 
-            padding: 24px; 
+        .hero-content {
+            padding: 24px;
         }
-        .hero-title { 
-            font-size: 2rem; 
+        .hero-title {
+            font-size: 2rem;
         }
-        .search-dock { 
-            padding: 16px; 
+        .search-dock {
+            padding: 16px;
         }
         .ai-compare-wrap,
-        .demo-mode-card {
+        .demo-mode-card,
+        .mode-banner {
             padding: 20px;
         }
+        .rating-summary-box,
         .demo-filter-form {
+            width: 100%;
             max-width: 100%;
         }
     }
@@ -733,13 +623,13 @@
     <div class="hero-editorial">
         <div class="hero-content">
             <div class="hero-eyebrow">
-                <i class="bi bi-stars"></i> Adaptive Hybrid AI Discovery
+                <i class="bi bi-stars"></i> Rekomendasi Wisata Nusantara
             </div>
             <h1 class="hero-title">
                 Temukan Pesona<br><em>Nusantara</em>
             </h1>
             <p class="hero-subtitle mb-0">
-                Rekomendasi wisata yang dipersonalisasi dari perbandingan Content-Based, Demographic, Item-Based CF, User-Based CF, dan Adaptive Hybrid.
+                Pilihan destinasi wisata Indonesia yang disesuaikan dengan minat, profil, dan wisata yang Anda sukai.
             </p>
         </div>
     </div>
@@ -752,11 +642,11 @@
                     <div class="search-icon-wrap">
                         <i class="bi bi-search"></i>
                     </div>
-                    <input type="text" 
-                           name="search" 
-                           class="form-control" 
+                    <input type="text"
+                           name="search"
+                           class="form-control"
                            style="padding-left: 42px;"
-                           placeholder="Cari destinasi, kota, atau kata kunci..." 
+                           placeholder="Cari destinasi, kota, atau kata kunci..."
                            value="{{ request('search') }}">
                 </div>
             </div>
@@ -785,9 +675,9 @@
                     <i class="bi bi-sliders me-1"></i> Cari
                 </button>
                 @if(request()->anyFilled(['search', 'kategori', 'provinsi', 'kesulitan']))
-                    <a href="{{ route('wisata.index') }}" 
-                       class="btn btn-light border d-flex align-items-center justify-content-center" 
-                       style="padding: 11px 14px; border-radius: var(--radius-sm);" 
+                    <a href="{{ route('wisata.index') }}"
+                       class="btn btn-light border d-flex align-items-center justify-content-center"
+                       style="padding: 11px 14px; border-radius: var(--radius-sm);"
                        title="Reset Filter">
                         <i class="bi bi-arrow-counterclockwise"></i>
                     </a>
@@ -810,7 +700,7 @@
         @endforeach
     </div>
 
-    <!-- ====== ADAPTIVE HYBRID RECOMMENDATIONS (FASTAPI PYTHON ENGINE) ====== -->
+    <!-- ====== REKOMENDASI PERSONAL ====== -->
     @php
         $fallbackImages = [
             'Pantai' => 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
@@ -824,127 +714,127 @@
         $profileMode = (string) ($compareData['profile_mode'] ?? 'cold_start');
         $profileModeBase = str_replace('_custom', '', $profileMode);
         $ratingCount = (int) ($compareData['rating_count'] ?? 0);
-        $weightsUsed = $compareData['weights_used'] ?? [];
         $isFallback = (bool) ($compareData['is_fallback'] ?? false);
         $methodResults = $compareData['results'] ?? [];
 
         $modeMeta = [
             'cold_start' => [
-                'label' => 'Cold Start',
+                'label' => 'Pengguna Baru',
                 'class' => 'mode-cold_start',
-                'desc' => 'Persona baru — rekomendasi mengandalkan profil demografis.',
+                'desc' => 'Rekomendasi sementara disusun berdasarkan profil Anda.',
             ],
             'warming_up' => [
-                'label' => 'Warming Up',
+                'label' => 'Mulai Dikenali',
                 'class' => 'mode-warming_up',
-                'desc' => 'Profil mulai terbentuk — seluruh metode mulai berkontribusi.',
+                'desc' => 'Kami mulai mengenali selera Anda. Tambah beberapa rating lagi agar rekomendasi makin tepat.',
             ],
             'active' => [
-                'label' => 'Active',
+                'label' => 'Personal Aktif',
                 'class' => 'mode-active',
-                'desc' => 'Profil matang — Collaborative Filtering mendominasi rekomendasi.',
+                'desc' => 'Rekomendasi sudah disesuaikan dengan riwayat rating dan profil Anda.',
             ],
         ];
         $currentMode = $modeMeta[$profileModeBase] ?? [
-            'label' => ucwords(str_replace('_', ' ', $profileModeBase)),
+            'label' => 'Rekomendasi Aktif',
             'class' => 'mode-active',
-            'desc' => 'Mode adaptif aktif.',
+            'desc' => 'Rekomendasi disesuaikan dengan akun Anda.',
         ];
 
-        $weightLabels = [
-            'cbf' => 'CBF',
-            'demographic' => 'Demographic',
-            'item_cf' => 'Item-CF',
-            'user_cf' => 'User-CF',
-        ];
-
-        $methodLabels = [
-            'cbf' => 'Content-Based',
-            'demographic' => 'Demographic',
-            'item_cf' => 'Item-Based CF',
-            'user_cf' => 'User-Based CF',
-            'fallback' => 'Populer (Fallback)',
+        $hybridReasonMap = [
+            'cbf' => 'Mirip dengan wisata yang Anda sukai.',
+            'demographic' => 'Cocok dengan profil wisatawan seperti Anda.',
+            'item_cf' => 'Sering disukai bersama wisata favorit Anda.',
+            'user_cf' => 'Disukai wisatawan dengan selera yang mirip.',
+            'fallback' => 'Destinasi populer pilihan wisatawan.',
+            'popular' => 'Destinasi populer pilihan wisatawan.',
         ];
 
         $methodTabs = [
-            'hybrid' => ['label' => 'Hybrid', 'icon' => 'bi-stars'],
-            'content_based' => ['label' => 'Content-Based', 'icon' => 'bi-file-earmark-text'],
-            'demographic' => ['label' => 'Demographic', 'icon' => 'bi-people'],
-            'item_based_cf' => ['label' => 'Item-Based CF', 'icon' => 'bi-box-seam'],
-            'user_based_cf' => ['label' => 'User-Based CF', 'icon' => 'bi-person-check'],
+            'hybrid' => [
+                'label' => 'Untuk Kamu',
+                'icon' => 'bi-stars',
+                'desc' => 'Pilihan utama yang menggabungkan minat, profil, dan kebiasaan wisatawan lain.',
+                'reason' => 'Dipilih khusus dari kombinasi profil dan riwayat Anda.',
+            ],
+            'content_based' => [
+                'label' => 'Mirip Favoritmu',
+                'icon' => 'bi-heart',
+                'desc' => 'Destinasi dengan suasana dan kategori yang mirip dengan wisata yang Anda sukai.',
+                'reason' => 'Mirip dengan wisata yang pernah Anda beri rating tinggi.',
+            ],
+            'demographic' => [
+                'label' => 'Sesuai Profilmu',
+                'icon' => 'bi-people',
+                'desc' => 'Destinasi favorit wisatawan lain yang memiliki profil keseluruhan serupa dengan Anda.',
+                'reason' => 'Favorit wisatawan dengan profil serupa dengan Anda.',
+            ],
+            'item_based_cf' => [
+                'label' => 'Sering Dipilih Bersama',
+                'icon' => 'bi-compass',
+                'desc' => 'Wisata yang juga disukai oleh pengunjung yang menyukai destinasi pilihan Anda.',
+                'reason' => 'Sering dinilai tinggi bersama wisata pilihan Anda.',
+            ],
+            'user_based_cf' => [
+                'label' => 'Pilihan Wisatawan Serupa',
+                'icon' => 'bi-person-check',
+                'desc' => 'Destinasi favorit wisatawan lain dengan selera rating yang mirip dengan Anda.',
+                'reason' => 'Disukai wisatawan lain dengan selera rating mirip.',
+            ],
         ];
     @endphp
 
     <div class="ai-compare-wrap" id="rekomendasi-ai">
-        <!-- Banner Status Adaptive Hybrid -->
+        <!-- Banner Status Personal -->
         <div class="mode-banner mb-4">
-            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 position-relative" style="z-index: 1;">
-                <div style="max-width: 580px;">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 position-relative" style="z-index: 1;">
+                <div style="max-width: 600px;">
                     <div class="hero-eyebrow">
-                        <i class="bi bi-cpu"></i> Adaptive Hybrid Engine
+                        <i class="bi bi-compass"></i> Pilihan Untuk Anda
                     </div>
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                        <h2 class="mb-0" style="font-family: 'Instrument Serif', serif; color: var(--white); font-size: 1.85rem;">
+                        <h2 class="mb-0" style="font-family: 'Instrument Serif', serif; color: var(--white); font-size: 1.9rem;">
                             Rekomendasi Persona Anda
                         </h2>
                         <span class="mode-badge {{ $currentMode['class'] }}">
-                            <i class="bi bi-activity"></i> {{ $currentMode['label'] }}
-                            <span style="opacity: 0.75; font-weight: 500; text-transform: none;">({{ $profileModeBase }})</span>
+                            <i class="bi bi-check2-circle"></i> {{ $currentMode['label'] }}
                         </span>
                     </div>
-                    <p class="mb-0" style="color: rgba(255,255,255,0.7); font-size: 0.88rem;">
+                    <p class="mb-0" style="color: rgba(255,255,255,0.75); font-size: 0.9rem;">
                         {{ $currentMode['desc'] }}
                     </p>
                 </div>
-                <div class="text-lg-end">
+
+                <div class="rating-summary-box text-lg-end">
                     <div style="font-size: 0.66rem; text-transform: uppercase; letter-spacing: 1px; color: var(--sand); font-weight: 700;">
-                        Rating Tersimpan
+                        Sudah Dinilai
                     </div>
                     <div style="font-size: 1.65rem; font-weight: 700; color: var(--white); line-height: 1.2;">
                         {{ $ratingCount }}
-                        <span style="font-size: 0.76rem; font-weight: 500; color: rgba(255,255,255,0.55);">destinasi</span>
+                        <span style="font-size: 0.78rem; font-weight: 500; color: rgba(255,255,255,0.65);">destinasi</span>
                     </div>
-                    <div style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">
+                    <div style="font-size: 0.74rem; color: rgba(255,255,255,0.65);">
                         @if($ratingCount >= 3)
-                            Profil aktif (≥ 3 rating)
+                            Rekomendasi sudah paling sesuai
                         @elseif($ratingCount > 0)
-                            Butuh {{ 3 - $ratingCount }} rating lagi menuju Active
+                            Beri {{ 3 - $ratingCount }} rating lagi agar makin akurat
                         @else
-                            Beri rating untuk membangun profil
+                            Beri rating pertama untuk hasil lebih personal
                         @endif
                     </div>
                 </div>
             </div>
 
-            <div class="weights-grid mt-3 position-relative" style="z-index: 1;">
-                @foreach($weightLabels as $weightKey => $weightLabel)
-                    @php
-                        $weightValue = (float) ($weightsUsed[$weightKey] ?? 0);
-                    @endphp
-                    <div class="weight-item">
-                        <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
-                            <span class="weight-label">{{ $weightLabel }}</span>
-                            <span class="weight-value">{{ number_format($weightValue * 100, 0) }}%</span>
-                        </div>
-                        <div class="weight-track">
-                            <div class="weight-fill" style="width: {{ max(0, min(100, $weightValue * 100)) }}%;"></div>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-
             @if($isFallback)
                 <div class="fallback-note mt-3 position-relative" style="z-index: 1;">
-                    <i class="bi bi-exclamation-triangle-fill me-2 mt-1"></i>
+                    <i class="bi bi-exclamation-triangle-fill me-1 mt-1"></i>
                     <div>
-                        <strong>Mode Fallback Aktif.</strong>
-                        Mesin rekomendasi Python tidak dapat dihubungi — menampilkan rekomendasi populer sebagai gantinya.
+                        Layanan rekomendasi sedang tidak tersedia — sementara menampilkan destinasi terpopuler.
                     </div>
                 </div>
             @endif
         </div>
 
-        <!-- Tab Perbandingan 5 Metode -->
+        <!-- 5 Tab Rekomendasi -->
         <ul class="nav compare-tabs" id="compareTabs" role="tablist">
             @foreach($methodTabs as $methodKey => $tab)
                 @php
@@ -978,32 +868,36 @@
                      role="tabpanel"
                      aria-labelledby="tab-{{ $methodKey }}">
 
+                    <p class="tab-desc">{{ $tab['desc'] }}</p>
+
                     @if($items->count() > 0)
                         <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
                             @foreach($items as $item)
                                 @php
                                     $meta = $item->rec_meta ?? [];
-                                    $score = (float) ($meta['similarity_score'] ?? 0);
                                     $defaultImg = $fallbackImages[$item->kategori] ?? $defaultRecImage;
                                     $imgUrl = !empty($item->gambar) ? $item->gambar : $defaultImg;
-                                    $alasan = $meta['alasan'] ?? 'Rekomendasi dari metode '.$tab['label'].'.';
-                                    $activeMethods = $meta['active_methods'] ?? [];
                                     $dominantMethod = $meta['dominant_method'] ?? null;
-                                    $breakdown = $meta['score_breakdown'] ?? [];
-                                    $predictedRating = $meta['predicted_rating'] ?? null;
+
+                                    if ($isFallback) {
+                                        $reasonText = 'Destinasi populer pilihan wisatawan.';
+                                    } elseif ($isHybridTab) {
+                                        $reasonText = $hybridReasonMap[$dominantMethod] ?? $tab['reason'];
+                                    } else {
+                                        $reasonText = $tab['reason'];
+                                    }
                                 @endphp
 
                                 <div class="col">
                                     <div class="wisata-card rec-card">
-                                        <div class="card-visual" style="height: 170px;">
+                                        <div class="card-visual" style="height: 175px;">
                                             <img src="{{ $imgUrl }}"
                                                  alt="{{ $item->nama_wisata }}"
                                                  loading="lazy"
                                                  onerror="this.onerror=null;this.src='{{ $defaultImg }}';">
                                             <span class="card-badge-category">{{ $item->kategori }}</span>
-                                            <span class="rec-score-badge">
-                                                <i class="bi bi-graph-up-arrow"></i>
-                                                Skor {{ number_format($score, 2) }}
+                                            <span class="card-badge-rating">
+                                                <i class="bi bi-star-fill text-warning me-1"></i>{{ $item->avg_rating ? number_format($item->avg_rating, 1) : 'Baru' }}
                                             </span>
                                             <div class="card-location-overlay">
                                                 <i class="bi bi-geo-alt-fill me-1" style="color: var(--sand);"></i>
@@ -1012,98 +906,25 @@
                                         </div>
 
                                         <div class="card-body-content">
-                                            <h3 style="font-size: 1.12rem;">{{ $item->nama_wisata }}</h3>
+                                            <h3 style="font-size: 1.15rem;">{{ $item->nama_wisata }}</h3>
 
-                                            <div class="d-flex flex-wrap gap-1 mb-2">
-                                                @if($predictedRating !== null)
-                                                    <span class="rec-chip rec-prediction">
-                                                        <i class="bi bi-star-fill"></i>
-                                                        Prediksi {{ number_format((float) $predictedRating, 2) }}/5
-                                                    </span>
-                                                @endif
-                                                @if(!empty($meta['neighbors_used']))
-                                                    <span class="rec-chip">
-                                                        <i class="bi bi-people"></i>
-                                                        {{ $meta['neighbors_used'] }} neighbor
-                                                    </span>
-                                                @endif
-                                                @if(!empty($meta['supporting_items']))
-                                                    <span class="rec-chip">
-                                                        <i class="bi bi-collection"></i>
-                                                        {{ $meta['supporting_items'] }} pendukung
-                                                    </span>
-                                                @endif
-                                                @if($isHybridTab && $dominantMethod)
-                                                    <span class="rec-chip dominant">
-                                                        <i class="bi bi-award"></i>
-                                                        Dominan: {{ $methodLabels[$dominantMethod] ?? ucfirst(str_replace('_', ' ', $dominantMethod)) }}
-                                                    </span>
-                                                @endif
-                                                @if(!empty($meta['peer_rating']))
-                                                    <span class="rec-chip">
-                                                        <i class="bi bi-person-heart"></i>
-                                                        Rating Peer {{ number_format((float) $meta['peer_rating'], 1) }}
-                                                    </span>
-                                                @endif
-                                                @if(!empty($meta['average_rating']))
-                                                    <span class="rec-chip">
-                                                        <i class="bi bi-bar-chart"></i>
-                                                        Rata-rata {{ number_format((float) $meta['average_rating'], 1) }}
-                                                    </span>
-                                                @endif
-                                                <span class="rec-chip">
-                                                    <i class="bi bi-star-fill" style="color: #D97706;"></i>
-                                                    {{ $item->avg_rating ? number_format($item->avg_rating, 1) : 'Baru' }}
-                                                </span>
-                                            </div>
-
-                                            <p class="text-muted small mb-2" style="font-size: 0.8rem; line-height: 1.5;">
-                                                {{ \Illuminate\Support\Str::limit($item->deskripsi, 75) }}
+                                            <p class="text-muted small mb-3 flex-grow-1" style="font-size: 0.82rem; line-height: 1.55;">
+                                                {{ \Illuminate\Support\Str::limit($item->deskripsi, 80) }}
                                             </p>
 
                                             <div class="rec-reason">
                                                 <i class="bi bi-lightbulb me-1" style="color: var(--terracotta);"></i>
-                                                {{ $alasan }}
+                                                {{ $reasonText }}
                                             </div>
-
-                                            @if($isHybridTab && !empty($breakdown))
-                                                <div class="score-breakdown">
-                                                    <div class="score-breakdown-title">Rincian Skor Hybrid</div>
-                                                    @foreach($weightLabels as $breakdownKey => $breakdownLabel)
-                                                        @php
-                                                            $breakdownValue = $breakdown[$breakdownKey] ?? null;
-                                                        @endphp
-                                                        <div class="breakdown-row">
-                                                            <span>{{ $breakdownLabel }}</span>
-                                                            <div class="breakdown-track">
-                                                                <div class="breakdown-fill"
-                                                                     style="width: {{ $breakdownValue !== null ? max(0, min(100, ((float) $breakdownValue) * 100)) : 0 }}%; opacity: {{ $breakdownValue !== null ? 1 : 0.25 }};"></div>
-                                                            </div>
-                                                            <span class="text-end fw-semibold">
-                                                                {{ $breakdownValue !== null ? number_format((float) $breakdownValue, 2) : '—' }}
-                                                            </span>
-                                                        </div>
-                                                    @endforeach
-                                                    @if(!empty($activeMethods))
-                                                        <div class="d-flex flex-wrap gap-1 mt-2">
-                                                            @foreach($activeMethods as $activeMethod)
-                                                                <span class="rec-chip" style="font-size: 0.62rem; padding: 2px 8px;">
-                                                                    {{ $methodLabels[$activeMethod] ?? ucfirst(str_replace('_', ' ', $activeMethod)) }}
-                                                                </span>
-                                                            @endforeach
-                                                        </div>
-                                                    @endif
-                                                </div>
-                                            @endif
 
                                             <div class="card-footer-content">
                                                 <div>
                                                     <div class="price-label">Estimasi Biaya</div>
-                                                    <div class="price-value" style="font-size: 0.85rem;">{{ $item->estimasi_biaya }}</div>
+                                                    <div class="price-value" style="font-size: 0.86rem;">{{ $item->estimasi_biaya }}</div>
                                                 </div>
                                                 <a href="{{ route('wisata.show', $item->wisata_id) }}"
                                                    class="btn btn-terra"
-                                                   style="padding: 7px 16px; font-size: 0.78rem;">
+                                                   style="padding: 7px 16px; font-size: 0.8rem;">
                                                     Lihat <i class="bi bi-arrow-right ms-1"></i>
                                                 </a>
                                             </div>
@@ -1116,17 +937,20 @@
                         @php
                             if ($methodKey === 'content_based') {
                                 $emptyMessage = $ratingCount === 0
-                                    ? 'Belum ada rating — beri minimal 1 rating untuk mengaktifkan metode ini (skor ≥ 3 bintang agar Content-Based aktif).'
-                                    : 'Belum ada rating ≥ 3 bintang — beri ulasan positif pada minimal 1 destinasi untuk mengaktifkan metode Content-Based.';
-                            } elseif (in_array($methodKey, ['item_based_cf', 'user_based_cf'], true)) {
-                                $methodName = $methodKey === 'item_based_cf' ? 'Item-Based CF' : 'User-Based CF';
+                                    ? 'Beri minimal 1 rating bintang 3 ke atas agar kami bisa menampilkan wisata yang mirip dengan favorit Anda.'
+                                    : 'Beri rating bintang 3 ke atas pada minimal 1 destinasi agar kami bisa mencarikan wisata yang serupa.';
+                            } elseif ($methodKey === 'item_based_cf') {
                                 $emptyMessage = $ratingCount === 0
-                                    ? "Belum ada rating — beri minimal 1 rating untuk mengaktifkan metode {$methodName}."
-                                    : "Belum ada destinasi baru yang dapat direkomendasikan oleh metode {$methodName}.";
+                                    ? 'Beri minimal 1 rating destinasi agar kami bisa menampilkan wisata yang sering dipilih bersama favorit Anda.'
+                                    : 'Belum ada tambahan wisata baru yang cocok dari pola pilihan pengunjung saat ini.';
+                            } elseif ($methodKey === 'user_based_cf') {
+                                $emptyMessage = $ratingCount === 0
+                                    ? 'Beri minimal 1 rating destinasi agar kami bisa mencocokkan selera Anda dengan wisatawan lain.'
+                                    : 'Belum ada destinasi baru dari wisatawan dengan selera serupa saat ini.';
                             } elseif ($methodKey === 'demographic') {
-                                $emptyMessage = 'Belum ada rekomendasi demografis — data pengguna pembanding dengan profil serupa belum mencukupi.';
+                                $emptyMessage = 'Belum ada destinasi yang bisa ditampilkan karena data wisatawan dengan profil serupa belum mencukupi.';
                             } else {
-                                $emptyMessage = 'Belum ada rekomendasi hybrid — beri rating pada beberapa destinasi agar mesin dapat menyusun profil Anda.';
+                                $emptyMessage = 'Beri rating pada beberapa destinasi agar rekomendasi pilihan Anda segera tersedia.';
                             }
                         @endphp
                         <div class="method-empty">
@@ -1149,17 +973,17 @@
         </div>
     </div>
 
-    <!-- ====== DEMOGRAPHIC MODE 1 — KRITERIA TUNGGAL ====== -->
+    <!-- ====== JELAJAHI BERDASARKAN 1 KRITERIA PROFIL ====== -->
     <div class="demo-mode-card" id="demographic-kriteria">
         <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
             <div>
                 <div class="section-eyebrow">
-                    <i class="bi bi-people me-1"></i> Demographic Mode 1
+                    <i class="bi bi-funnel me-1"></i> Jelajahi Berdasarkan 1 Kesamaan
                 </div>
-                <h2 class="section-title mb-1">Filter Kriteria Tunggal</h2>
+                <h2 class="section-title mb-1">Cari dari Satu Kriteria Profil</h2>
                 <p class="text-muted mb-0" style="font-size: 0.86rem; max-width: 620px;">
-                    Rekomendasi dari pengguna lain yang memiliki <strong>nilai kriteria yang sama persis</strong>
-                    dengan persona aktif. Pilih kriteria demografis yang ingin diuji.
+                    Berbeda dari tab <strong>Sesuai Profilmu</strong> di atas yang menggabungkan profil lengkap,
+                    bagian ini hanya mencocokkan satu kriteria pilihan Anda.
                 </p>
             </div>
             <form action="{{ route('wisata.index') }}" method="GET" class="demo-filter-form">
@@ -1168,8 +992,8 @@
                         <input type="hidden" name="{{ $keepParameter }}" value="{{ request($keepParameter) }}">
                     @endif
                 @endforeach
-                <label for="demo_criteria" class="form-label mb-1" style="font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); font-weight: 700;">
-                    Kriteria Demografis
+                <label for="demo_criteria" class="form-label mb-1" style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); font-weight: 700;">
+                    Pilih Kriteria
                 </label>
                 <select name="demo_criteria" id="demo_criteria" class="form-select" onchange="this.form.submit()">
                     @foreach($demoCriteria as $criteriaKey => $criteriaLabel)
@@ -1188,24 +1012,21 @@
             <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
                 @foreach($demoCriteriaWisatas as $item)
                     @php
-                        $meta = $item->rec_meta ?? [];
-                        $score = (float) ($meta['similarity_score'] ?? 0);
                         $defaultImg = $fallbackImages[$item->kategori] ?? $defaultRecImage;
                         $imgUrl = !empty($item->gambar) ? $item->gambar : $defaultImg;
-                        $alasan = $meta['alasan'] ?? 'Rekomendasi Demographic Mode 1.';
+                        $selectedLabel = strtolower($demoCriteria[$selectedCriteria] ?? 'profil');
                     @endphp
 
                     <div class="col">
                         <div class="wisata-card rec-card">
-                            <div class="card-visual" style="height: 145px;">
+                            <div class="card-visual" style="height: 155px;">
                                 <img src="{{ $imgUrl }}"
                                      alt="{{ $item->nama_wisata }}"
                                      loading="lazy"
                                      onerror="this.onerror=null;this.src='{{ $defaultImg }}';">
                                 <span class="card-badge-category">{{ $item->kategori }}</span>
-                                <span class="rec-score-badge">
-                                    <i class="bi bi-graph-up-arrow"></i>
-                                    Skor {{ number_format($score, 2) }}
+                                <span class="card-badge-rating">
+                                    <i class="bi bi-star-fill text-warning me-1"></i>{{ $item->avg_rating ? number_format($item->avg_rating, 1) : 'Baru' }}
                                 </span>
                                 <div class="card-location-overlay">
                                     <i class="bi bi-geo-alt-fill me-1" style="color: var(--sand);"></i>
@@ -1213,28 +1034,13 @@
                                 </div>
                             </div>
                             <div class="card-body-content">
-                                <h3 style="font-size: 1.08rem;">{{ $item->nama_wisata }}</h3>
-                                <div class="d-flex flex-wrap gap-1 mb-2">
-                                    @if(!empty($meta['peer_rating']))
-                                        <span class="rec-chip">
-                                            <i class="bi bi-person-heart"></i>
-                                            Rating Peer {{ number_format((float) $meta['peer_rating'], 1) }}
-                                        </span>
-                                    @endif
-                                    @if(!empty($meta['average_rating']))
-                                        <span class="rec-chip">
-                                            <i class="bi bi-bar-chart"></i>
-                                            Rata-rata {{ number_format((float) $meta['average_rating'], 1) }}
-                                        </span>
-                                    @endif
-                                    <span class="rec-chip">
-                                        <i class="bi bi-star-fill" style="color: #D97706;"></i>
-                                        {{ $item->avg_rating ? number_format($item->avg_rating, 1) : 'Baru' }}
-                                    </span>
-                                </div>
+                                <h3 style="font-size: 1.1rem;">{{ $item->nama_wisata }}</h3>
+                                <p class="text-muted small mb-3 flex-grow-1" style="font-size: 0.81rem; line-height: 1.5;">
+                                    {{ \Illuminate\Support\Str::limit($item->deskripsi, 75) }}
+                                </p>
                                 <div class="rec-reason">
                                     <i class="bi bi-lightbulb me-1" style="color: var(--terracotta);"></i>
-                                    {{ $alasan }}
+                                    Disukai wisatawan lain dengan kesamaan {{ $selectedLabel }}.
                                 </div>
                                 <div class="card-footer-content">
                                     <div>
@@ -1243,7 +1049,7 @@
                                     </div>
                                     <a href="{{ route('wisata.show', $item->wisata_id) }}"
                                        class="btn btn-terra"
-                                       style="padding: 7px 16px; font-size: 0.78rem;">
+                                       style="padding: 7px 16px; font-size: 0.8rem;">
                                         Lihat <i class="bi bi-arrow-right ms-1"></i>
                                     </a>
                                 </div>
@@ -1257,11 +1063,11 @@
                 <div class="method-empty-icon">
                     <i class="bi bi-funnel"></i>
                 </div>
-                <h3 class="font-editorial mb-2" style="font-size: 1.35rem;">Tidak Ada Hasil untuk Kriteria Ini</h3>
+                <h3 class="font-editorial mb-2" style="font-size: 1.35rem;">Belum Ada Hasil untuk Kriteria Ini</h3>
                 <p class="text-muted mx-auto mb-0" style="max-width: 480px; font-size: 0.88rem;">
-                    Belum ada pengguna lain dengan kriteria
+                    Belum ada wisatawan lain dengan kesamaan
                     <strong>{{ $demoCriteria[$selectedCriteria] ?? $selectedCriteria }}</strong>
-                    yang sama dan memiliki rating untuk direkomendasikan.
+                    yang sudah memberikan rating.
                 </p>
             </div>
         @endif
@@ -1280,23 +1086,15 @@
         <div class="bento-grid mb-5">
             @foreach($wisatas as $item)
                 @php
-                    $fallbackImages = [
-                        'Pantai' => 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
-                        'Alam' => 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=800&q=80',
-                        'Budaya dan Sejarah' => 'https://images.unsplash.com/photo-1588668214407-6ea9a6d8c272?auto=format&fit=crop&w=800&q=80',
-                        'Petualangan' => 'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=800&q=80',
-                        'Keluarga' => 'https://images.unsplash.com/photo-1513889961551-628c1e5e2ee9?auto=format&fit=crop&w=800&q=80',
-                    ];
-                    $defaultImg = $fallbackImages[$item->kategori] ?? 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80';
+                    $defaultImg = $fallbackImages[$item->kategori] ?? $defaultRecImage;
                     $imgUrl = !empty($item->gambar) ? $item->gambar : $defaultImg;
                     $isSaved = in_array($item->wisata_id, $bookmarkedIds ?? []);
                 @endphp
 
                 <div class="wisata-card">
-                    <!-- Image & Badges Overlay -->
                     <div class="card-visual">
-                        <img src="{{ $imgUrl }}" 
-                             alt="{{ $item->nama_wisata }}" 
+                        <img src="{{ $imgUrl }}"
+                             alt="{{ $item->nama_wisata }}"
                              loading="lazy"
                              onerror="this.onerror=null;this.src='{{ $defaultImg }}';">
 
@@ -1311,7 +1109,6 @@
                         </div>
                     </div>
 
-                    <!-- Card Body -->
                     <div class="card-body-content">
                         <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
                             <h3>{{ $item->nama_wisata }}</h3>
@@ -1324,14 +1121,12 @@
                             {{ \Illuminate\Support\Str::limit($item->deskripsi, 100) }}
                         </p>
 
-                        <!-- Tags -->
                         <div class="d-flex flex-wrap gap-1 mb-3">
                             @foreach(array_slice(explode(',', $item->tags), 0, 3) as $tag)
                                 <span class="card-tag">#{{ trim($tag) }}</span>
                             @endforeach
                         </div>
 
-                        <!-- Card Footer -->
                         <div class="card-footer-content">
                             <div>
                                 <div class="price-label">Estimasi Biaya</div>
@@ -1346,12 +1141,10 @@
             @endforeach
         </div>
 
-        <!-- Pagination -->
         <div class="d-flex justify-content-center mt-4">
             {{ $wisatas->links('pagination::bootstrap-5') }}
         </div>
     @else
-        <!-- Empty State -->
         <div class="empty-state">
             <div class="empty-state-icon">
                 <i class="bi bi-compass fs-2" style="color: var(--muted);"></i>

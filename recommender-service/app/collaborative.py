@@ -23,13 +23,18 @@ class CollaborativeRecommender:
         self.df_interaksi: pd.DataFrame = pd.DataFrame()
         self.wisata_name_map: Dict[int, str] = {}
 
-        # Matriks untuk Item-Based CF (unrated = 0)
+        # Matriks dasar & rata-rata tiap user (untuk Mean-Centering / Adjusted Cosine)
+        self.user_item_matrix: pd.DataFrame = pd.DataFrame()
+        self.user_means: pd.Series = pd.Series(dtype=float)
+        self.user_centered_matrix: pd.DataFrame = pd.DataFrame()
+
+        # Matriks untuk Item-Based CF
         self.item_ratings_filled: pd.DataFrame = pd.DataFrame()
+        self.item_centered_filled: pd.DataFrame = pd.DataFrame()
         self.item_matrix: pd.DataFrame = pd.DataFrame()
         self.item_similarity_df: pd.DataFrame = pd.DataFrame()
 
-        # Matriks untuk User-Based CF (unrated = NaN)
-        self.user_item_matrix: pd.DataFrame = pd.DataFrame()
+        # Matriks untuk User-Based CF
         self.user_similarity_df: pd.DataFrame = pd.DataFrame()
         self.user_common_counts_df: pd.DataFrame = pd.DataFrame()
 
@@ -79,7 +84,8 @@ class CollaborativeRecommender:
         self.df_interaksi["rating"] = self.df_interaksi["rating"].astype(float)
 
         # ---------------------------------------------------------------------
-        # 1. PERSIAPAN USER-BASED CF (Biarkan unrated tetap NaN)
+        # 1. BANGUN MATRIKS USER-ITEM & KURANGI DENGAN RATA-RATA TIAP USER
+        #    (Dilakukan saat unrated masih NaN agar sel kosong tidak jadi negatif)
         # ---------------------------------------------------------------------
         self.user_item_matrix = self.df_interaksi.pivot_table(
             index="user_id",
@@ -90,15 +96,23 @@ class CollaborativeRecommender:
         self.user_item_matrix.index = self.user_item_matrix.index.astype(int)
         self.user_item_matrix.columns = self.user_item_matrix.columns.astype(int)
 
+        self.user_means = self.user_item_matrix.mean(axis=1)
+        self.user_centered_matrix = self.user_item_matrix.sub(self.user_means, axis=0)
+
+        # ---------------------------------------------------------------------
+        # 2. PERSIAPAN USER-BASED CF (Mean-Centered Cosine / Pearson-like)
+        # ---------------------------------------------------------------------
         self.user_similarity_df, self.user_common_counts_df = self._calculate_user_similarity(
-            self.user_item_matrix
+            self.user_centered_matrix
         )
 
         # ---------------------------------------------------------------------
-        # 2. PERSIAPAN ITEM-BASED CF (Unrated diisi 0, lalu Transpose)
+        # 3. PERSIAPAN ITEM-BASED CF (Adjusted Cosine Similarity)
+        #    Unrated diisi 0.0 SETELAH mean-centering, lalu Transpose
         # ---------------------------------------------------------------------
         self.item_ratings_filled = self.user_item_matrix.fillna(0.0)
-        self.item_matrix = self.item_ratings_filled.T
+        self.item_centered_filled = self.user_centered_matrix.fillna(0.0)
+        self.item_matrix = self.item_centered_filled.T
 
         item_sim_matrix = cosine_similarity(self.item_matrix.to_numpy(dtype=float))
         self.item_similarity_df = pd.DataFrame(
@@ -108,7 +122,7 @@ class CollaborativeRecommender:
         )
 
         logger.info(
-            "CollaborativeRecommender loaded: %d active users, %d items, %d ratings (sparsity=%.1f%%)",
+            "CollaborativeRecommender loaded (mean-centered): %d active users, %d items, %d ratings (sparsity=%.1f%%)",
             len(self.user_item_matrix.index),
             len(all_wisata_ids),
             len(self.df_interaksi),
@@ -116,10 +130,13 @@ class CollaborativeRecommender:
         )
 
     def _reset_matrices(self) -> None:
+        self.user_item_matrix = pd.DataFrame()
+        self.user_means = pd.Series(dtype=float)
+        self.user_centered_matrix = pd.DataFrame()
         self.item_ratings_filled = pd.DataFrame()
+        self.item_centered_filled = pd.DataFrame()
         self.item_matrix = pd.DataFrame()
         self.item_similarity_df = pd.DataFrame()
-        self.user_item_matrix = pd.DataFrame()
         self.user_similarity_df = pd.DataFrame()
         self.user_common_counts_df = pd.DataFrame()
 
@@ -138,18 +155,18 @@ class CollaborativeRecommender:
         return int(self.user_item_matrix.loc[user_id].notna().sum())
 
     # =========================================================================
-    # METODE 1: ITEM-BASED COLLABORATIVE FILTERING (Adaptasi Latihan Dec 10)
+    # METODE 1: ITEM-BASED COLLABORATIVE FILTERING (Adjusted Cosine)
     # =========================================================================
-    def predict_rating_item_based(
+    def _predict_item_based_detail(
         self, user_id: int, target_item: int
-    ) -> Tuple[float, int]:
-        """Prediksi rating user terhadap target_item dari kemiripan dengan item yang sudah dirating user."""
+    ) -> Tuple[float, int, float]:
+        """Hitung prediksi rating, jumlah item pendukung, dan rata-rata similarity positif."""
         if (
             self.item_ratings_filled.empty
             or user_id not in self.item_ratings_filled.index
             or target_item not in self.item_similarity_df.columns
         ):
-            return np.nan, 0
+            return np.nan, 0, 0.0
 
         user_ratings = self.item_ratings_filled.loc[user_id]
         similarities = self.item_similarity_df[target_item]
@@ -160,14 +177,14 @@ class CollaborativeRecommender:
         ].index
 
         if len(rated_items) == 0:
-            return np.nan, 0
+            return np.nan, 0, 0.0
 
+        # Hanya ambil kemiripan POSITIF (rating di bawah rata-rata menghasilkan adjusted cosine <= 0)
         sim_scores = similarities.loc[rated_items]
-        # Abaikan item dengan kemiripan 0 agar hitungan supporting_items akurat
         sim_scores = sim_scores[sim_scores > 0]
 
         if sim_scores.empty:
-            return np.nan, 0
+            return np.nan, 0, 0.0
 
         item_ratings = user_ratings.loc[sim_scores.index]
         sim_arr = sim_scores.to_numpy(dtype=float)
@@ -175,10 +192,18 @@ class CollaborativeRecommender:
 
         denominator = float(np.abs(sim_arr).sum())
         if denominator == 0.0:
-            return np.nan, 0
+            return np.nan, 0, 0.0
 
         prediction = float(np.dot(sim_arr, rating_arr) / denominator)
-        return float(np.clip(prediction, 1.0, 5.0)), int(len(sim_scores))
+        avg_sim = float(sim_arr.mean())
+        return float(np.clip(prediction, 1.0, 5.0)), int(len(sim_scores)), avg_sim
+
+    def predict_rating_item_based(
+        self, user_id: int, target_item: int
+    ) -> Tuple[float, int]:
+        """Prediksi rating user terhadap target_item dari kemiripan Adjusted Cosine."""
+        prediction, n_support, _ = self._predict_item_based_detail(user_id, target_item)
+        return prediction, n_support
 
     def score_all_items_item_based(self, user_id: int) -> Dict[int, Dict]:
         """Kembalikan skor Item-Based CF [0..1] untuk seluruh destinasi wisata."""
@@ -191,7 +216,7 @@ class CollaborativeRecommender:
         results: Dict[int, Dict] = {}
         for w_id in self.item_similarity_df.columns:
             w_id_int = int(w_id)
-            predicted, n_support = self.predict_rating_item_based(user_id, w_id_int)
+            predicted, n_support, avg_sim = self._predict_item_based_detail(user_id, w_id_int)
             if np.isnan(predicted) or np.isinf(predicted):
                 continue
 
@@ -201,9 +226,10 @@ class CollaborativeRecommender:
                 "similarity_score": round(float(predicted / 5.0), 4),
                 "predicted_rating": round(float(predicted), 2),
                 "supporting_items": n_support,
+                "avg_similarity": round(avg_sim, 4),
                 "alasan": (
                     f"Prediksi rating {predicted:.2f}/5.0 dari pola rating "
-                    f"{n_support} wisata yang pernah kamu nilai"
+                    f"{n_support} wisata yang pernah kamu nilai (adj. cosine rata-rata={avg_sim:.2f})"
                 ),
             }
         return results
@@ -228,8 +254,9 @@ class CollaborativeRecommender:
             rated_ids = set(row[row > 0].index.astype(int).tolist())
 
         candidates = [item for w_id, item in scored.items() if w_id not in rated_ids]
+        # Tie-breaker avg_similarity agar kandidat seri (mis. user baru 1 rating = 5.00) terurut dari paling mirip
         candidates.sort(
-            key=lambda x: (x["predicted_rating"], x["supporting_items"]),
+            key=lambda x: (x["predicted_rating"], x["supporting_items"], x["avg_similarity"]),
             reverse=True,
         )
         return candidates[:top_n]
@@ -237,7 +264,7 @@ class CollaborativeRecommender:
     def recommend_similar_items_cf(
         self, wisata_id: int, top_n: int = 6
     ) -> List[Dict]:
-        """Item-to-Item CF: cari destinasi dengan pola rating paling mirip dengan wisata_id."""
+        """Item-to-Item CF: cari destinasi dengan pola rating paling mirip (Adjusted Cosine)."""
         if (
             self.item_similarity_df.empty
             or wisata_id not in self.item_similarity_df.index
@@ -258,28 +285,29 @@ class CollaborativeRecommender:
                 "wisata_id": w_id_int,
                 "nama_wisata": self.wisata_name_map.get(w_id_int, f"Wisata #{w_id_int}"),
                 "similarity_score": round(float(score), 4),
-                "alasan": f"Pola rating pengunjung mirip (cosine={score:.2f})",
+                "alasan": f"Pola rating pengunjung mirip (adjusted cosine={score:.2f})",
             })
         return results
 
     # =========================================================================
-    # METODE 2: USER-BASED COLLABORATIVE FILTERING (Adaptasi Latihan Dec 3)
+    # METODE 2: USER-BASED COLLABORATIVE FILTERING (Mean-Centered Cosine)
     # =========================================================================
     def _calculate_user_similarity(
-        self, matrix: pd.DataFrame
+        self, centered_matrix: pd.DataFrame
     ) -> Tuple[pd.DataFrame, pd.DataFrame]:
-        """Hitung Cosine Similarity antar-user hanya pada destinasi yang sama-sama dirating."""
-        users = matrix.index.astype(int).tolist()
+        """Hitung Cosine Similarity antar-user pada rating yang sudah dikurangi rata-rata tiap user."""
+        users = centered_matrix.index.astype(int).tolist()
         n = len(users)
 
-        arr = matrix.to_numpy(dtype=float)
+        arr = centered_matrix.to_numpy(dtype=float)
         notna = ~np.isnan(arr)
 
         sim_arr = np.zeros((n, n), dtype=float)
         common_arr = np.zeros((n, n), dtype=int)
 
         for i in range(n):
-            sim_arr[i, i] = 1.0 if notna[i].any() else 0.0
+            row_valid = arr[i, notna[i]]
+            sim_arr[i, i] = 1.0 if row_valid.size > 0 and np.linalg.norm(row_valid) > 0 else 0.0
             common_arr[i, i] = int(notna[i].sum())
 
             for j in range(i + 1, n):
@@ -306,7 +334,7 @@ class CollaborativeRecommender:
         target_item: int,
         k: Optional[int] = None,
     ) -> Tuple[float, int, List[int]]:
-        """Prediksi rating user terhadap target_item dari top-k user paling mirip."""
+        """Prediksi rating user terhadap target_item dengan mean-centering top-k neighbor."""
         k_val = k if k is not None else self.default_k
         if (
             self.user_item_matrix.empty
@@ -331,12 +359,16 @@ class CollaborativeRecommender:
         if sim_scores.empty:
             return np.nan, 0, []
 
+        user_mean = float(self.user_means.loc[user_id])
         ratings = self.user_item_matrix.loc[sim_scores.index, target_item]
+        neighbor_means = self.user_means.loc[sim_scores.index]
+        centered_ratings = ratings - neighbor_means
+
         denominator = float(sim_scores.abs().sum())
         if denominator == 0.0:
             return np.nan, 0, []
 
-        prediction = float((sim_scores * ratings).sum() / denominator)
+        prediction = user_mean + float((sim_scores * centered_ratings).sum() / denominator)
         neighbor_ids = [int(u) for u in sim_scores.index.tolist()]
         return float(np.clip(prediction, 1.0, 5.0)), len(neighbor_ids), neighbor_ids
 
