@@ -11,7 +11,12 @@ class Interaksi extends Model
 
     protected $table = 'interaksis';
     protected $primaryKey = 'interaksi_id';
-    public $incrementing = false; // Karena ID berasal dari CSV
+    
+    // UBAH DARI false MENJADI true 
+    // Agar saat user baru memberi rating di web, MySQL otomatis membuatkan interaksi_id baru (+1)
+    public $incrementing = true; 
+
+    public $timestamps = false; // Matikan jika tabel tidak pakai updated_at
 
     protected $fillable = [
         'interaksi_id',

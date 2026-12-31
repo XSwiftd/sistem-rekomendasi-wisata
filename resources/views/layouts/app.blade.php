@@ -259,6 +259,56 @@
             font-size: 0.82rem;
             font-weight: 600;
             color: var(--navy);
+            max-width: 220px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .user-pill-meta {
+            font-size: 0.66rem;
+            color: var(--muted);
+            max-width: 240px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .persona-meta {
+            font-size: 0.7rem;
+            color: var(--muted);
+            line-height: 1.35;
+        }
+
+        /* Quick Register Modal */
+        .quick-register-modal .modal-content {
+            border: none;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-xl);
+            overflow: hidden;
+        }
+        .quick-register-modal .modal-header {
+            border-bottom: 1px solid var(--border);
+            padding: 20px 24px;
+        }
+        .quick-register-modal .modal-title {
+            font-family: 'Instrument Serif', serif;
+            font-size: 1.5rem;
+            color: var(--navy);
+            letter-spacing: -0.02em;
+        }
+        .quick-register-modal .modal-body {
+            padding: 22px 24px;
+        }
+        .quick-register-modal .modal-footer {
+            border-top: 1px solid var(--border);
+            padding: 16px 24px;
+        }
+        .quick-register-modal .form-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--slate);
+            margin-bottom: 5px;
         }
 
         .user-dropdown {
@@ -510,11 +560,18 @@
 
             <!-- Desktop Persona Switcher -->
             @php
-    $activeUserId = session('active_user_id', 1);
-    $allUsers = \App\Models\User::select('user_id', 'nama_pengguna', 'minat_kategori')->orderBy('user_id', 'asc')->get();
-    $currentUser = \App\Models\User::find($activeUserId) ?? $allUsers->first();
-    $initials = $currentUser ? strtoupper(mb_substr($currentUser->nama_pengguna, 0, 1)) : 'U';
-@endphp
+                $activeUserId = session('active_user_id', 1);
+                $allUsers = \App\Models\User::select('user_id', 'nama_pengguna', 'usia', 'pekerjaan', 'domisili', 'minat_kategori')
+                    ->orderBy('user_id', 'asc')
+                    ->get();
+                $currentUser = $allUsers->first(fn ($u) => (int) $u->user_id === (int) $activeUserId) ?? $allUsers->first();
+                $initials = $currentUser ? strtoupper(mb_substr($currentUser->nama_pengguna, 0, 1)) : 'U';
+                $personaFieldNames = [
+                    'nama_pengguna', 'usia', 'jenis_kelamin', 'domisili',
+                    'pekerjaan', 'minat_kategori', 'preferensi_anggaran', 'preferensi_kesulitan',
+                ];
+                $hasPersonaErrors = $errors->hasAny($personaFieldNames);
+            @endphp
 
             <div class="dropdown desktop-user">
                 <button class="user-pill dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
@@ -522,25 +579,38 @@
                     <div class="user-pill-info">
                         <div class="user-pill-label">Persona Aktif</div>
                         <div class="user-pill-name">{{ $currentUser ? $currentUser->nama_pengguna : 'User #1' }}</div>
+                        @if($currentUser)
+                            <div class="user-pill-meta">
+                                {{ $currentUser->usia }} th · {{ $currentUser->pekerjaan ?: 'Belum diisi' }} · {{ $currentUser->domisili }}
+                            </div>
+                        @endif
                     </div>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end user-dropdown mt-2">
                     <li><span class="dropdown-header">Pilih Persona Uji</span></li>
                     @foreach($allUsers as $u)
                         <li>
-                            <a class="dropdown-item d-flex justify-content-between align-items-center {{ $u->user_id == $activeUserId ? 'is-active' : '' }}"
-                               href="{{ url('/switch-user/' . $u->user_id) }}">
+                            <a class="dropdown-item d-flex justify-content-between align-items-center {{ (int) $u->user_id === (int) $activeUserId ? 'is-active' : '' }}"
+                               href="{{ route('switch.user', $u->user_id) }}">
                                 <div class="text-truncate pe-2">
                                     <div class="fw-semibold" style="font-size: 0.88rem;">{{ $u->nama_pengguna }}</div>
-                                    <small class="text-muted" style="font-size: 0.72rem;">{{ $u->minat_kategori }}</small>
+                                    <div class="persona-meta">
+                                        {{ $u->usia }} th · {{ $u->pekerjaan ?: 'Belum diisi' }} · {{ $u->domisili }}
+                                    </div>
                                 </div>
-                                <span class="badge {{ $u->user_id == $activeUserId ? 'text-white' : 'bg-light text-muted border' }} rounded-pill"
-                                      style="{{ $u->user_id == $activeUserId ? 'background: var(--terracotta);' : '' }}">
+                                <span class="badge {{ (int) $u->user_id === (int) $activeUserId ? 'text-white' : 'bg-light text-muted border' }} rounded-pill"
+                                      style="{{ (int) $u->user_id === (int) $activeUserId ? 'background: var(--terracotta);' : '' }}">
                                     #{{ $u->user_id }}
                                 </span>
                             </a>
                         </li>
                     @endforeach
+                    <li><hr class="dropdown-divider my-2"></li>
+                    <li class="px-2 pb-1">
+                        <button type="button" class="btn btn-terra btn-sm w-100" data-open-quick-register>
+                            <i class="bi bi-person-plus me-1"></i> Buat Persona Baru
+                        </button>
+                    </li>
                 </ul>
             </div>
 
@@ -573,18 +643,32 @@
 
         <hr style="border-color: var(--border);">
         <p class="user-pill-label mb-2">Persona Aktif</p>
-        <div class="d-flex flex-column gap-1" style="max-height: 240px; overflow-y: auto;">
+        @if($currentUser)
+            <div class="p-3 rounded-3 mb-3" style="background: var(--ivory); border: 1px solid var(--border);">
+                <div class="fw-semibold" style="font-size: 0.9rem; color: var(--navy);">{{ $currentUser->nama_pengguna }}</div>
+                <div class="persona-meta mt-1">
+                    {{ $currentUser->usia }} th · {{ $currentUser->pekerjaan ?: 'Belum diisi' }} · {{ $currentUser->domisili }}
+                </div>
+            </div>
+        @endif
+        <div class="d-flex flex-column gap-1 mb-3" style="max-height: 240px; overflow-y: auto;">
             @foreach($allUsers as $u)
-                <a class="dropdown-item d-flex justify-content-between align-items-center rounded-3 py-2 {{ $u->user_id == $activeUserId ? 'is-active' : '' }}"
-                   href="{{ url('/switch-user/' . $u->user_id) }}" style="font-size: 0.88rem;">
-                    <span class="text-truncate">{{ $u->nama_pengguna }}</span>
-                    <span class="badge rounded-pill {{ $u->user_id == $activeUserId ? 'text-white' : 'bg-light text-muted border' }}"
-                          style="{{ $u->user_id == $activeUserId ? 'background: var(--terracotta);' : '' }}">
+                <a class="dropdown-item d-flex justify-content-between align-items-center rounded-3 py-2 {{ (int) $u->user_id === (int) $activeUserId ? 'is-active' : '' }}"
+                   href="{{ route('switch.user', $u->user_id) }}" style="font-size: 0.88rem;">
+                    <span class="text-truncate pe-2">
+                        <span class="d-block">{{ $u->nama_pengguna }}</span>
+                        <span class="persona-meta d-block">{{ $u->usia }} th · {{ $u->pekerjaan ?: 'Belum diisi' }} · {{ $u->domisili }}</span>
+                    </span>
+                    <span class="badge rounded-pill {{ (int) $u->user_id === (int) $activeUserId ? 'text-white' : 'bg-light text-muted border' }}"
+                          style="{{ (int) $u->user_id === (int) $activeUserId ? 'background: var(--terracotta);' : '' }}">
                         #{{ $u->user_id }}
                     </span>
                 </a>
             @endforeach
         </div>
+        <button type="button" class="btn btn-terra w-100" data-open-quick-register>
+            <i class="bi bi-person-plus me-1"></i> Buat Persona Baru
+        </button>
     </div>
 
     <!-- Navbar Spacer -->
@@ -604,6 +688,21 @@
             <div class="flash-toast error d-flex align-items-center" role="alert">
                 <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
                 <div class="flex-grow-1">{{ session('error') }}</div>
+                <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert" aria-label="Tutup" onclick="this.parentElement.remove()"></button>
+            </div>
+        @endif
+
+        @if($errors->any())
+            <div class="flash-toast error d-flex align-items-start" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+                <div class="flex-grow-1">
+                    <div class="fw-semibold mb-1">Terjadi kesalahan pada data yang dikirim:</div>
+                    <ul class="mb-0 ps-3">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
                 <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert" aria-label="Tutup" onclick="this.parentElement.remove()"></button>
             </div>
         @endif
@@ -651,6 +750,142 @@
         </div>
     </footer>
 
+    <!-- ====== MODAL QUICK REGISTER PERSONA ====== -->
+    <div class="modal fade quick-register-modal" id="quickRegisterModal" tabindex="-1" aria-labelledby="quickRegisterModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <form action="{{ route('persona.register') }}" method="POST" id="quickRegisterForm">
+                    @csrf
+                    <div class="modal-header">
+                        <div>
+                            <h5 class="modal-title" id="quickRegisterModalLabel">Buat Persona Baru</h5>
+                            <p class="text-muted mb-0" style="font-size: 0.8rem;">Lengkapi 8 data demografis — tanpa password.</p>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    </div>
+                    <div class="modal-body">
+                        @if($hasPersonaErrors)
+                            <div class="alert alert-danger py-2 px-3 mb-3" role="alert" style="font-size: 0.82rem;">
+                                <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                                Periksa kembali data yang Anda isi.
+                            </div>
+                        @endif
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="qr-nama">Nama Pengguna</label>
+                                <input type="text" id="qr-nama" name="nama_pengguna"
+                                       class="form-control @error('nama_pengguna') is-invalid @enderror"
+                                       value="{{ old('nama_pengguna') }}" placeholder="mis. Lukman" maxlength="100" required>
+                                @error('nama_pengguna')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="qr-usia">Usia (tahun)</label>
+                                <input type="number" id="qr-usia" name="usia"
+                                       class="form-control @error('usia') is-invalid @enderror"
+                                       value="{{ old('usia') }}" min="15" max="100" placeholder="mis. 22" required>
+                                @error('usia')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="qr-gender">Jenis Kelamin</label>
+                                <select id="qr-gender" name="jenis_kelamin"
+                                        class="form-select @error('jenis_kelamin') is-invalid @enderror" required>
+                                    <option value="">Pilih jenis kelamin</option>
+                                    @foreach(['Laki-laki', 'Perempuan'] as $option)
+                                        <option value="{{ $option }}" {{ old('jenis_kelamin') === $option ? 'selected' : '' }}>{{ $option }}</option>
+                                    @endforeach
+                                </select>
+                                @error('jenis_kelamin')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="qr-domisili">Domisili</label>
+                                <input type="text" id="qr-domisili" name="domisili"
+                                       class="form-control @error('domisili') is-invalid @enderror"
+                                       value="{{ old('domisili') }}" placeholder="mis. Yogyakarta" maxlength="100" required>
+                                @error('domisili')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="qr-pekerjaan">Pekerjaan</label>
+                                <input type="text" id="qr-pekerjaan" name="pekerjaan"
+                                       class="form-control @error('pekerjaan') is-invalid @enderror"
+                                       value="{{ old('pekerjaan') }}" placeholder="mis. Mahasiswa" maxlength="100" required>
+                                @error('pekerjaan')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="qr-minat">Minat Kategori</label>
+                                <input type="text" id="qr-minat" name="minat_kategori" list="minatKategoriOptions"
+                                       class="form-control @error('minat_kategori') is-invalid @enderror"
+                                       value="{{ old('minat_kategori') }}" placeholder="mis. Alam;Pantai" maxlength="100" required>
+                                <datalist id="minatKategoriOptions">
+                                    <option value="Alam"></option>
+                                    <option value="Pantai"></option>
+                                    <option value="Budaya dan Sejarah"></option>
+                                    <option value="Petualangan"></option>
+                                    <option value="Keluarga"></option>
+                                    <option value="Kuliner"></option>
+                                    <option value="Alam;Pantai"></option>
+                                    <option value="Budaya dan Sejarah;Kuliner"></option>
+                                </datalist>
+                                @error('minat_kategori')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="qr-anggaran">Preferensi Anggaran</label>
+                                <select id="qr-anggaran" name="preferensi_anggaran"
+                                        class="form-select @error('preferensi_anggaran') is-invalid @enderror" required>
+                                    <option value="">Pilih preferensi anggaran</option>
+                                    @foreach(['Rendah', 'Menengah', 'Tinggi'] as $option)
+                                        <option value="{{ $option }}" {{ old('preferensi_anggaran') === $option ? 'selected' : '' }}>{{ $option }}</option>
+                                    @endforeach
+                                </select>
+                                @error('preferensi_anggaran')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="qr-kesulitan">Preferensi Kesulitan</label>
+                                <select id="qr-kesulitan" name="preferensi_kesulitan"
+                                        class="form-select @error('preferensi_kesulitan') is-invalid @enderror" required>
+                                    <option value="">Pilih preferensi kesulitan</option>
+                                    @foreach(['Mudah', 'Sedang', 'Sulit'] as $option)
+                                        <option value="{{ $option }}" {{ old('preferensi_kesulitan') === $option ? 'selected' : '' }}>{{ $option }}</option>
+                                    @endforeach
+                                </select>
+                                @error('preferensi_kesulitan')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-terra">
+                            <i class="bi bi-person-plus me-1"></i> Buat &amp; Aktifkan Persona
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <!-- Bootstrap 5.3 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
@@ -679,6 +914,38 @@
                 setTimeout(() => el.remove(), 400); 
             }, 4000);
         });
+
+        // Quick Register Persona Modal
+        const quickRegisterModalEl = document.getElementById('quickRegisterModal');
+        function openQuickRegisterModal() {
+            if (!quickRegisterModalEl || typeof bootstrap === 'undefined') {
+                return;
+            }
+
+            const drawer = document.getElementById('mobileDrawer');
+            const overlay = document.getElementById('mobileOverlay');
+            if (drawer && drawer.style.display === 'block') {
+                drawer.style.display = 'none';
+                if (overlay) overlay.style.display = 'none';
+                document.body.style.overflow = '';
+            }
+
+            document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
+                const toggle = menu.previousElementSibling;
+                const instance = toggle ? bootstrap.Dropdown.getInstance(toggle) : null;
+                if (instance) instance.hide();
+            });
+
+            bootstrap.Modal.getOrCreateInstance(quickRegisterModalEl).show();
+        }
+
+        document.querySelectorAll('[data-open-quick-register]').forEach(btn => {
+            btn.addEventListener('click', openQuickRegisterModal);
+        });
+
+        @if($hasPersonaErrors)
+            openQuickRegisterModal();
+        @endif
     </script>
     @stack('scripts')
 </body>

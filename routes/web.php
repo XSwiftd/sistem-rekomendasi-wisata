@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Cache;
 use App\Http\Controllers\WisataController;
 use App\Http\Controllers\BookmarkController;
+use App\Http\Controllers\PersonaController;
 use App\Http\Controllers\RatingController;
 
 /*
@@ -22,8 +23,8 @@ Route::get('/wisata/{id}', [WisataController::class, 'show'])->name('wisata.show
 
 Route::get('/bookmark', [BookmarkController::class, 'index'])->name('bookmark.index');
 Route::post('/bookmark/{wisataId}', [BookmarkController::class, 'toggle'])->name('bookmark.toggle');
-// 4. Fitur Submit Rating & Ulasan (Menggunakan RatingController dari branch temanmu)
-Route::post('/wisata/{id}/rating', [RatingController::class, 'store'])->name('wisata.rating.store');
+// // 4. Fitur Submit Rating & Ulasan (Menggunakan WisataController yang support session active_user_id)
+Route::post('/wisata/{id}/rating', [WisataController::class, 'storeRating'])->name('wisata.rating.store');
 
 // 5. Route Simulasi Switch User Aktif (Navbar Debugger)
 Route::get('/switch-user/{id}', function ($id) {
@@ -39,6 +40,9 @@ Route::get('/switch-user/{id}', function ($id) {
 
     return redirect()->back()->with('success', "Berhasil beralih ke simulasi User ID #{$newId}");
 })->name('switch.user');
+
+// 5b. Quick Register Persona Baru (Tanpa Password)
+Route::post('/persona/register', [PersonaController::class, 'store'])->name('persona.register');
 
 // Route untuk melihat riwayat ulasan & rating user aktif
 Route::get('/riwayat-rating', [WisataController::class, 'userRatings'])->name('wisata.user_ratings');
