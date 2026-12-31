@@ -11,9 +11,12 @@ class User extends Authenticatable
 
     protected $table = 'users';
     protected $primaryKey = 'user_id';
-    public $incrementing = false; // Karena ID berasal dari CSV
+    // Skema tabel users tidak memakai AUTO_INCREMENT untuk user_id,
+    // jadi ID baru dihitung manual (max + 1) saat Quick Register.
+    public $incrementing = false;
 
     protected $fillable = [
+        'user_id',
         'nama_pengguna',
         'usia',
         'jenis_kelamin',

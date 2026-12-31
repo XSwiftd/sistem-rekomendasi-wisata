@@ -102,13 +102,13 @@ class RecommenderService
     }
 
     /**
-     * Mengambil rekomendasi Wisata Serupa (Item-to-Item).
+     * Mengambil rekomendasi Wisata Serupa (Content-Based / Item-to-Item TF-IDF).
      */
     public function getItemRecommendations(int $wisataId, int $limit = 4)
     {
-        $cacheKey = "recommendations_item_ids_{$wisataId}_limit_{$limit}";
+        $cacheKey = "recommendations_item_items_{$wisataId}_limit_{$limit}";
 
-        $wisataIds = Cache::remember($cacheKey, now()->addMinutes(15), function () use ($wisataId, $limit) {
+        $items = Cache::remember($cacheKey, now()->addMinutes(15), function () use ($wisataId, $limit) {
             try {
                 $response = Http::timeout(3)->get("{$this->baseUrl}/recommend/item/{$wisataId}", [
                     'limit' => $limit,
@@ -116,23 +116,19 @@ class RecommenderService
 
                 if ($response->successful()) {
                     $data = $response->json('data', []);
-                    if (! empty($data)) {
-                        return collect($data)->pluck('wisata_id')->toArray();
+                    if (is_array($data) && ! empty($data)) {
+                        return $this->normalizeItemMetadata($data, true);
                     }
                 }
-            } catch (\Exception $e) {
+            } catch (\Throwable $e) {
                 Log::warning('Recommender Python API Error (getItemRecommendations): '.$e->getMessage());
             }
 
             return [];
         });
 
-        if (! empty($wisataIds)) {
-            return Wisata::withAvgRating()
-                ->whereIn('wisata_id', $wisataIds)
-                ->get()
-                ->sortBy(fn ($item) => array_search($item->wisata_id, $wisataIds))
-                ->values();
+        if (! empty($items)) {
+            return $this->hydrateRecommendationItems($items);
         }
 
         // FALLBACK: Ambil destinasi lain dalam kategori yang sama
@@ -143,10 +139,135 @@ class RecommenderService
                 ->where('wisata_id', '!=', $wisataId)
                 ->inRandomOrder()
                 ->limit($limit)
-                ->get();
+                ->get()
+                ->map(function (Wisata $wisata) {
+                    $wisata->setAttribute('rec_meta', [
+                        'wisata_id' => (int) $wisata->wisata_id,
+                        'similarity_score' => null,
+                        'alasan' => 'Fallback kategori — mesin Content-Based tidak dapat dihubungi.',
+                    ]);
+
+                    return $wisata;
+                })
+                ->values();
         }
 
         return collect();
+    }
+
+    /**
+     * Mengambil Wisata Serupa berbasis Item-Based Collaborative Filtering.
+     */
+    public function getSimilarItemsCf(int $wisataId, int $limit = 4)
+    {
+        $cacheKey = "recommendations_cf_item_similar_{$wisataId}_limit_{$limit}";
+
+        $items = Cache::remember($cacheKey, now()->addMinutes(15), function () use ($wisataId, $limit) {
+            try {
+                $response = Http::timeout(3)->get("{$this->baseUrl}/recommend/cf-item-similar/{$wisataId}", [
+                    'limit' => $limit,
+                ]);
+
+                if ($response->successful()) {
+                    $payload = $response->json();
+
+                    if (is_array($payload)
+                        && ($payload['status'] ?? null) === 'success'
+                        && is_array($payload['data'] ?? null)) {
+                        return $this->normalizeItemMetadata($payload['data'], false);
+                    }
+                }
+
+                Log::warning('Recommender Python API Error (getSimilarItemsCf): respons tidak valid.');
+            } catch (\Throwable $e) {
+                Log::warning('Recommender Python API Error (getSimilarItemsCf): '.$e->getMessage());
+            }
+
+            return [];
+        });
+
+        if (empty($items)) {
+            return collect();
+        }
+
+        return $this->hydrateRecommendationItems($items);
+    }
+
+    /**
+     * Normalisasi metadata item rekomendasi dari Python API.
+     *
+     * @param  array<int, mixed>  $items
+     * @return list<array{wisata_id: int, similarity_score: float, alasan: string}>
+     */
+    private function normalizeItemMetadata(array $items, bool $synthesizeReason): array
+    {
+        $normalized = [];
+
+        foreach ($items as $item) {
+            if (! is_array($item) || ! isset($item['wisata_id'])) {
+                continue;
+            }
+
+            $score = (float) ($item['similarity_score'] ?? 0.0);
+            $alasan = trim((string) ($item['alasan'] ?? ''));
+
+            if ($alasan === '' && $synthesizeReason) {
+                $alasan = sprintf('Mirip secara konten (TF-IDF=%.2f)', $score);
+            }
+
+            $normalized[] = array_merge($item, [
+                'wisata_id' => (int) $item['wisata_id'],
+                'similarity_score' => $score,
+                'alasan' => $alasan,
+            ]);
+        }
+
+        return $normalized;
+    }
+
+    /**
+     * Ubah metadata item rekomendasi menjadi model Wisata lengkap dengan `rec_meta`.
+     *
+     * @param  array<int, array<string, mixed>>  $items
+     */
+    private function hydrateRecommendationItems(array $items)
+    {
+        $normalized = collect($items)
+            ->filter(fn ($item): bool => is_array($item) && isset($item['wisata_id']))
+            ->values();
+
+        if ($normalized->isEmpty()) {
+            return collect();
+        }
+
+        $wisataIds = $normalized
+            ->pluck('wisata_id')
+            ->map(fn ($id): int => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+
+        $wisataMap = Wisata::withAvgRating()
+            ->whereIn('wisata_id', $wisataIds)
+            ->get()
+            ->keyBy(fn (Wisata $wisata): int => (int) $wisata->wisata_id);
+
+        return $normalized
+            ->map(function (array $item) use ($wisataMap): ?Wisata {
+                $wisata = $wisataMap->get((int) $item['wisata_id']);
+
+                if (! $wisata) {
+                    return null;
+                }
+
+                $meta = $item;
+                $meta['similarity_score'] = $item['similarity_score'] ?? null;
+                $wisata->setAttribute('rec_meta', $meta);
+
+                return $wisata;
+            })
+            ->filter()
+            ->values();
     }
 
     /**

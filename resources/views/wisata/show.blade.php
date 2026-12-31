@@ -244,6 +244,61 @@
         margin-bottom: 6px;
         line-height: 1.2;
     }
+    .related-card .related-reason {
+        font-size: 0.78rem;
+        line-height: 1.5;
+        color: var(--muted);
+        margin-top: 10px;
+        margin-bottom: 0;
+    }
+
+    /* Related Tabs */
+    .related-tabs {
+        gap: 8px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 12px;
+    }
+    .related-tabs .nav-link {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-full);
+        color: var(--slate-light);
+        font-weight: 600;
+        font-size: 0.85rem;
+        padding: 9px 20px;
+        background: var(--white);
+        transition: all var(--duration-fast) var(--ease-smooth);
+    }
+    .related-tabs .nav-link:hover {
+        color: var(--navy);
+        border-color: var(--sand-light);
+    }
+    .related-tabs .nav-link.active {
+        background: var(--navy);
+        border-color: var(--navy);
+        color: var(--white);
+    }
+    .related-tabs .nav-link .tab-count {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 1px 8px;
+        border-radius: var(--radius-full);
+        background: rgba(11, 29, 58, 0.07);
+        font-size: 0.7rem;
+        font-weight: 700;
+    }
+    .related-tabs .nav-link.active .tab-count {
+        background: rgba(255, 255, 255, 0.18);
+        color: var(--white);
+    }
+    .related-empty {
+        background: var(--white);
+        border: 1px dashed var(--sand-light);
+        border-radius: var(--radius-lg);
+        padding: 36px 24px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.88rem;
+    }
 
     /* ---- Bookmark Button ---- */
     .bookmark-btn {
@@ -507,31 +562,111 @@
     </div>
 
     <!-- ====== RELATED DESTINATIONS ====== -->
-    @if(isset($wisataSerupa) && $wisataSerupa->count() > 0)
-        <div class="mt-5 pt-4">
-            <div class="mb-4">
-                <div class="section-eyebrow" style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; color: var(--terracotta);">
-                    Kategori {{ $wisata->kategori }}
-                </div>
-                <h2 style="font-family: 'Instrument Serif', serif; font-size: 1.8rem; color: var(--navy); letter-spacing: -0.02em;">
-                    Destinasi Serupa
-                </h2>
+    @php
+        $relatedContentBased = collect($wisataSerupa ?? []);
+        $relatedItemCf = collect($wisataSerupaCf ?? []);
+        $relatedTabs = [
+            [
+                'id' => 'related-content-based',
+                'label' => 'Wisata Serupa — Content-Based',
+                'short_label' => 'Content-Based',
+                'items' => $relatedContentBased,
+                'empty' => 'Belum ada rekomendasi Content-Based untuk destinasi ini.',
+                'empty_icon' => 'bi-diagram-3',
+            ],
+            [
+                'id' => 'related-item-cf',
+                'label' => 'Wisata Serupa — Item-Based CF',
+                'short_label' => 'Item-Based CF',
+                'items' => $relatedItemCf,
+                'empty' => 'Belum ada rekomendasi Item-Based CF. Beri beberapa rating agar pola rating pengunjung dapat dihitung.',
+                'empty_icon' => 'bi-people',
+            ],
+        ];
+    @endphp
+
+    <div class="mt-5 pt-4">
+        <div class="mb-4">
+            <div class="section-eyebrow" style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; color: var(--terracotta);">
+                Kategori {{ $wisata->kategori }}
             </div>
-            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3">
-                @foreach($wisataSerupa as $serupa)
-                    <div class="col">
-                        <a href="{{ route('wisata.show', $serupa->wisata_id) }}" class="related-card">
-                            <span class="d-inline-block px-2 py-1 rounded-pill mb-2" style="background: var(--ivory-warm); color: var(--muted); font-size: 0.72rem; font-weight: 600;">
-                                {{ $serupa->provinsi }}
-                            </span>
-                            <h4>{{ $serupa->nama_wisata }}</h4>
-                            <span class="text-muted" style="font-size: 0.85rem;">{{ $serupa->estimasi_biaya }}</span>
-                        </a>
-                    </div>
-                @endforeach
-            </div>
+            <h2 style="font-family: 'Instrument Serif', serif; font-size: 1.8rem; color: var(--navy); letter-spacing: -0.02em;">
+                Wisata Serupa
+            </h2>
+            <p class="text-muted mb-0" style="font-size: 0.88rem;">
+                Bandingkan rekomendasi kemiripan konten (TF-IDF) dengan pola rating pengunjung (Item-Based Collaborative Filtering).
+            </p>
         </div>
-    @endif
+
+        <ul class="nav nav-pills related-tabs mb-4" id="relatedTabs" role="tablist">
+            @foreach($relatedTabs as $index => $tab)
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link {{ $index === 0 ? 'active' : '' }}"
+                            id="{{ $tab['id'] }}-tab"
+                            data-bs-toggle="pill"
+                            data-bs-target="#{{ $tab['id'] }}"
+                            type="button"
+                            role="tab"
+                            aria-controls="{{ $tab['id'] }}"
+                            aria-selected="{{ $index === 0 ? 'true' : 'false' }}">
+                        {{ $tab['short_label'] }}
+                        <span class="tab-count">{{ $tab['items']->count() }}</span>
+                    </button>
+                </li>
+            @endforeach
+        </ul>
+
+        <div class="tab-content" id="relatedTabsContent">
+            @foreach($relatedTabs as $index => $tab)
+                <div class="tab-pane fade {{ $index === 0 ? 'show active' : '' }}"
+                     id="{{ $tab['id'] }}"
+                     role="tabpanel"
+                     aria-labelledby="{{ $tab['id'] }}-tab">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <h3 class="mb-0" style="font-family: 'Instrument Serif', serif; font-size: 1.25rem; color: var(--navy);">
+                            {{ $tab['label'] }}
+                        </h3>
+                    </div>
+
+                    @if($tab['items']->count() > 0)
+                        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3">
+                            @foreach($tab['items'] as $serupa)
+                                @php
+                                    $recMeta = $serupa->rec_meta ?? [];
+                                    $score = $recMeta['similarity_score'] ?? null;
+                                    $alasan = $recMeta['alasan'] ?? null;
+                                @endphp
+                                <div class="col">
+                                    <a href="{{ route('wisata.show', $serupa->wisata_id) }}" class="related-card">
+                                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                            <span class="d-inline-block px-2 py-1 rounded-pill" style="background: var(--ivory-warm); color: var(--muted); font-size: 0.72rem; font-weight: 600;">
+                                                {{ $serupa->provinsi }}
+                                            </span>
+                                            @if($score !== null)
+                                                <span class="badge rounded-pill" style="background: rgba(196, 101, 58, 0.12); color: var(--terracotta-dk); font-size: 0.7rem;">
+                                                    Skor {{ number_format((float) $score, 2) }}
+                                                </span>
+                                            @endif
+                                        </div>
+                                        <h4>{{ $serupa->nama_wisata }}</h4>
+                                        <span class="text-muted" style="font-size: 0.85rem;">{{ $serupa->estimasi_biaya }}</span>
+                                        @if(!empty($alasan))
+                                            <p class="related-reason">{{ $alasan }}</p>
+                                        @endif
+                                    </a>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="related-empty">
+                            <i class="bi {{ $tab['empty_icon'] }} fs-2 d-block mb-2" style="color: var(--sand);"></i>
+                            {{ $tab['empty'] }}
+                        </div>
+                    @endif
+                </div>
+            @endforeach
+        </div>
+    </div>
 
 </div>
 

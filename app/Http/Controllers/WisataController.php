@@ -169,15 +169,17 @@ class WisataController extends Controller
             ? Bookmark::where('user_id', $activeUserId)->where('wisata_id', $id)->exists()
             : false;
 
-        // Panggil Wisata Serupa dari Python API Engine (Item-to-Item)
+        // Panggil Wisata Serupa dari Python API Engine (Content-Based & Item-Based CF)
         $wisataSerupa = $this->recommenderService->getItemRecommendations($id, 4);
+        $wisataSerupaCf = $this->recommenderService->getSimilarItemsCf($id, 4);
 
         return view('wisata.show', compact(
             'wisata',
             'ulasans',
             'userRating',
             'isBookmarked',
-            'wisataSerupa'
+            'wisataSerupa',
+            'wisataSerupaCf'
         ));
     }
 
